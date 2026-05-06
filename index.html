@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Met Gala 2026 — Media Analytics Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap');
+
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+  :root {
+    --bg: #fafaf9;
+    --surface: #ffffff;
+    --border: #e7e5e4;
+    --text: #1c1917;
+    --text-secondary: #78716c;
+    --text-tertiary: #a8a29e;
+    --accent: #1a1a2e;
+    --accent-light: #f5f5f7;
+    --positive: #22c55e;
+    --positive-bg: #f0fdf4;
+    --negative: #ef4444;
+    --negative-bg: #fef2f2;
+    --neutral: #f59e0b;
+    --neutral-bg: #fffbeb;
+    --gold: #d4a853;
+    --gold-light: #fdf6e3;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 1px 3px rgba(0,0,0,.04), 0 1px 2px rgba(0,0,0,.03);
+    --shadow-md: 0 4px 12px rgba(0,0,0,.06), 0 2px 4px rgba(0,0,0,.04);
+    --shadow-lg: 0 12px 40px rgba(0,0,0,.08), 0 4px 12px rgba(0,0,0,.04);
+    --transition: .25s cubic-bezier(.4,0,.2,1);
+  }
+
+  html { scroll-behavior: smooth }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--accent);
+    color: #fff;
+    padding: 48px 0 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -10%;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(212,168,83,.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -30%;
+    left: -5%;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(255,255,255,.03) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 32px;
+    position: relative;
+    z-index: 1;
+  }
+  .header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,.12);
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+  }
+  .header-badge .dot {
+    width: 6px; height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+  @keyframes pulse-dot {
+    0%,100% { opacity: 1 }
+    50% { opacity: .4 }
+  }
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 700;
+    letter-spacing: -.02em;
+    line-height: 1.1;
+    margin-bottom: 10px;
+  }
+  .header h1 em {
+    color: var(--gold);
+    font-style: italic;
+  }
+  .header p {
+    font-size: 15px;
+    color: rgba(255,255,255,.55);
+    max-width: 520px;
+    line-height: 1.7;
+  }
+  .header-meta {
+    display: flex;
+    gap: 32px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+  }
+  .header-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .header-meta-item span:first-child {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: rgba(255,255,255,.35);
+    font-weight: 600;
+  }
+  .header-meta-item span:last-child {
+    font-size: 14px;
+    color: rgba(255,255,255,.85);
+    font-weight: 500;
+  }
+
+  /* MAIN */
+  .main {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 32px 32px 80px;
+  }
+
+  /* KPI ROW */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+  .kpi-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--text-tertiary);
+    margin-bottom: 10px;
+  }
+  .kpi-value {
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -.03em;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .kpi-sub {
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+  .kpi-card.gold .kpi-value { color: var(--gold) }
+  .kpi-card.green .kpi-value { color: #16a34a }
+  .kpi-card.red .kpi-value { color: var(--negative) }
+  .kpi-card.yellow .kpi-value { color: var(--neutral) }
+  .kpi-card.dark .kpi-value { color: var(--accent) }
+
+  /* SECTION */
+  .section {
+    margin-bottom: 28px;
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+  }
+  .section-subtitle {
+    font-size: 13px;
+    color: var(--text-tertiary);
+    font-weight: 500;
+  }
+
+  /* GRID */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+  }
+  .grid-2-1 {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 16px;
+  }
+  .grid-1-2 {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 16px;
+  }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    transition: var(--transition);
+  }
+  .card:hover {
+    box-shadow: var(--shadow-md);
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--text-tertiary);
+    margin-bottom: 16px;
+  }
+  .chart-container {
+    position: relative;
+    width: 100%;
+    max-height: 300px;
+  }
+
+  /* SENTIMENT PILLS */
+  .sentiment-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .sentiment-pill {
+    flex: 1;
+    padding: 16px 18px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: var(--transition);
+  }
+  .sentiment-pill:hover { transform: scale(1.02) }
+  .sentiment-pill.positive { background: var(--positive-bg); border: 1px solid #bbf7d0 }
+  .sentiment-pill.negative { background: var(--negative-bg); border: 1px solid #fecaca }
+  .sentiment-pill.neutral { background: var(--neutral-bg); border: 1px solid #fde68a }
+  .sentiment-icon {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .sentiment-pill.positive .sentiment-icon { background: #dcfce7; color: #16a34a }
+  .sentiment-pill.negative .sentiment-icon { background: #fee2e2; color: #dc2626 }
+  .sentiment-pill.neutral .sentiment-icon { background: #fef3c7; color: #d97706 }
+  .sentiment-info .sentiment-count {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+  }
+  .sentiment-info .sentiment-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--text-secondary);
+  }
+  .sentiment-bar-wrap {
+    margin-top: 8px;
+    height: 4px;
+    background: rgba(0,0,0,.06);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+  .sentiment-bar {
+    height: 100%;
+    border-radius: 100px;
+    transition: width .8s cubic-bezier(.4,0,.2,1);
+  }
+  .sentiment-pill.positive .sentiment-bar { background: #22c55e }
+  .sentiment-pill.negative .sentiment-bar { background: #ef4444 }
+  .sentiment-pill.neutral .sentiment-bar { background: #f59e0b }
+
+  /* TOPIC LIST */
+  .topic-list { list-style: none }
+  .topic-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .topic-item:last-child { border-bottom: none }
+  .topic-rank {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: var(--accent-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+  }
+  .topic-rank.first { background: var(--gold-light); color: var(--gold) }
+  .topic-name {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .topic-count {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+  .topic-bar-bg {
+    width: 80px;
+    height: 6px;
+    background: var(--accent-light);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+  .topic-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 100px;
+    transition: width .6s ease;
+  }
+
+  /* PUBLISHER LIST */
+  .pub-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .pub-item:last-child { border-bottom: none }
+  .pub-avatar {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .pub-name {
+    flex: 1;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .pub-count {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-tertiary);
+  }
+
+  /* ENTITY TAGS */
+  .tag-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--accent-light);
+    color: var(--text);
+    border: 1px solid var(--border);
+    transition: var(--transition);
+  }
+  .tag:hover { background: var(--accent); color: #fff; border-color: var(--accent) }
+  .tag .tag-count {
+    background: rgba(0,0,0,.08);
+    padding: 1px 7px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .tag:hover .tag-count { background: rgba(255,255,255,.2) }
+
+  /* TABLE */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: var(--radius-sm);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th {
+    text-align: left;
+    padding: 12px 16px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--text-tertiary);
+    background: var(--accent-light);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none }
+  tr:hover td { background: var(--accent-light) }
+  .td-title {
+    font-weight: 600;
+    max-width: 300px;
+    line-height: 1.4;
+  }
+  .td-link {
+    color: var(--gold);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 12px;
+    word-break: break-all;
+  }
+  .td-link:hover { text-decoration: underline }
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+  .badge.positive { background: var(--positive-bg); color: #16a34a }
+  .badge.negative { background: var(--negative-bg); color: #dc2626 }
+  .badge.neutral { background: var(--neutral-bg); color: #d97706 }
+
+  /* FILTER TABS */
+  .filter-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--accent-light);
+    padding: 4px;
+    border-radius: var(--radius-sm);
+    width: fit-content;
+  }
+  .filter-tab {
+    padding: 7px 16px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .filter-tab:hover { color: var(--text) }
+  .filter-tab.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow);
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px }
+  ::-webkit-scrollbar-track { background: transparent }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 100px }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-tertiary) }
+
+  /* ANIMATIONS */
+  .fade-up {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp .6s ease forwards;
+  }
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0) }
+  }
+  .delay-1 { animation-delay: .1s }
+  .delay-2 { animation-delay: .2s }
+  .delay-3 { animation-delay: .3s }
+  .delay-4 { animation-delay: .4s }
+  .delay-5 { animation-delay: .5s }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .grid-2, .grid-3, .grid-2-1, .grid-1-2 {
+      grid-template-columns: 1fr;
+    }
+    .kpi-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .main { padding: 20px 16px 60px }
+    .header-inner { padding: 0 16px }
+  }
+  @media (max-width: 600px) {
+    .kpi-grid { grid-template-columns: 1fr }
+    .sentiment-row { flex-direction: column }
+  }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    padding: 32px;
+    font-size: 12px;
+    color: var(--text-tertiary);
+    border-top: 1px solid var(--border);
+  }
+
+  /* TAB CONTENT */
+  .tab-content { display: none }
+  .tab-content.active { display: block }
+
+  /* SEARCH */
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent-light);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 14px;
+    width: 260px;
+    transition: var(--transition);
+  }
+  .search-box:focus-within {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(212,168,83,.15);
+  }
+  .search-box svg { flex-shrink: 0; color: var(--text-tertiary) }
+  .search-box input {
+    border: none;
+    background: transparent;
+    outline: none;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--text);
+    width: 100%;
+  }
+  .search-box input::placeholder { color: var(--text-tertiary) }
+
+  /* NER SECTION */
+  .ner-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 900px) {
+    .ner-grid { grid-template-columns: 1fr }
+  }
+  .ner-card { }
+  .ner-card .card-title { margin-bottom: 12px }
+
+  /* DONUT CENTER */
+  .donut-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    pointer-events: none;
+  }
+  .donut-center .big {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -.03em;
+    line-height: 1;
+  }
+  .donut-center .small {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin-top: 4px;
+  }
+
+  /* INSIGHT BOX */
+  .insight-box {
+    background: linear-gradient(135deg, var(--gold-light) 0%, #fff 100%);
+    border: 1px solid #e8d5a8;
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 28px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .insight-icon {
+    width: 36px; height: 36px;
+    background: var(--gold);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 16px;
+  }
+  .insight-text {
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text);
+  }
+  .insight-text strong { font-weight: 700 }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-inner">
+    <div class="header-badge">
+      <span class="dot"></span>
+      Live Analytics Dashboard
+    </div>
+    <h1>Met Gala 2026<br><em>Media Intelligence</em></h1>
+    <p>Analisis komprehensif terhadap 50 artikel media tentang Met Gala 2026 — mencakup sentimen, topik, tokoh, dan liputan media.</p>
+    <div class="header-meta">
+      <div class="header-meta-item">
+        <span>Total Artikel</span>
+        <span>50</span>
+      </div>
+      <div class="header-meta-item">
+        <span>Publisher</span>
+        <span>15</span>
+      </div>
+      <div class="header-meta-item">
+        <span>Topik</span>
+        <span>5 Kategori</span>
+      </div>
+      <div class="header-meta-item">
+        <span>Periode</span>
+        <span>Mei 2026</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- KPI CARDS -->
+  <div class="kpi-grid">
+    <div class="kpi-card gold fade-up delay-1">
+      <div class="kpi-label">Positive Sentiment</div>
+      <div class="kpi-value" id="kpi-positive">0</div>
+      <div class="kpi-sub" id="kpi-positive-pct">0% dari total</div>
+    </div>
+    <div class="kpi-card red fade-up delay-2">
+      <div class="kpi-label">Negative Sentiment</div>
+      <div class="kpi-value" id="kpi-negative">0</div>
+      <div class="kpi-sub" id="kpi-negative-pct">0% dari total</div>
+    </div>
+    <div class="kpi-card yellow fade-up delay-3">
+      <div class="kpi-label">Neutral Sentiment</div>
+      <div class="kpi-value" id="kpi-neutral">0</div>
+      <div class="kpi-sub" id="kpi-neutral-pct">0% dari total</div>
+    </div>
+    <div class="kpi-card dark fade-up delay-4">
+      <div class="kpi-label">Unique Authors</div>
+      <div class="kpi-value" id="kpi-authors">0</div>
+      <div class="kpi-sub">Jurnalis aktif</div>
+    </div>
+    <div class="kpi-card green fade-up delay-5">
+      <div class="kpi-label">Named Entities</div>
+      <div class="kpi-value" id="kpi-entities">0</div>
+      <div class="kpi-sub">Tokoh, Lembaga, Tempat</div>
+    </div>
+  </div>
+
+  <!-- INSIGHT -->
+  <div class="insight-box fade-up delay-3">
+    <div class="insight-icon">💡</div>
+    <div class="insight-text">
+      <strong>Key Insight:</strong> Mayoritas liputan Met Gala 2026 bernada positif (dominasi topik Fashion & Karpet Merah), namun terdapat gelombang signifikan berita negatif terkait drama & kontroversi. Topik Romansa & Hubungan dan Behind the Scenes juga mendapat perhatian besar dari media.
+    </div>
+  </div>
+
+  <!-- SENTIMENT OVERVIEW -->
+  <div class="section fade-up delay-2">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Sentiment Overview</div>
+        <div class="section-subtitle">Distribusi sentimen dari 50 artikel</div>
+      </div>
+    </div>
+    <div class="sentiment-row" id="sentiment-pills"></div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Sentiment Distribution</div>
+        <div class="chart-container" style="max-height:280px; display:flex; align-items:center; justify-content:center;">
+          <canvas id="donutChart"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Sentiment by Topic</div>
+        <div class="chart-container" style="max-height:280px;">
+          <canvas id="sentByTopic"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOPICS + PUBLISHERS -->
+  <div class="section fade-up delay-3">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Topic & Publisher Analysis</div>
+        <div class="section-subtitle">Kategori topik dan distribusi publisher</div>
+      </div>
+    </div>
+    <div class="grid-2-1">
+      <div class="card">
+        <div class="card-title">Articles by Topic</div>
+        <div class="chart-container" style="max-height:280px;">
+          <canvas id="topicBar"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Top Topics</div>
+        <ul class="topic-list" id="topic-list"></ul>
+      </div>
+    </div>
+    <div style="height:16px"></div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Top Publishers</div>
+        <div id="pub-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Top Authors</div>
+        <div id="author-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAMED ENTITIES -->
+  <div class="section fade-up delay-3">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Named Entity Recognition</div>
+        <div class="section-subtitle">Tokoh, Lembaga, dan Tempat yang disebutkan</div>
+      </div>
+    </div>
+    <div class="ner-grid">
+      <div class="card ner-card">
+        <div class="card-title">Tokoh</div>
+        <div class="tag-cloud" id="tokoh-tags"></div>
+      </div>
+      <div class="card ner-card">
+        <div class="card-title">Lembaga / Organisasi</div>
+        <div class="tag-cloud" id="lembaga-tags"></div>
+      </div>
+      <div class="card ner-card">
+        <div class="card-title">Tempat / Lokasi</div>
+        <div class="tag-cloud" id="tempat-tags"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DETAIL TABLE -->
+  <div class="section fade-up delay-4">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Article Database</div>
+        <div class="section-subtitle">Seluruh artikel yang dianalisis</div>
+      </div>
+      <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="searchInput" placeholder="Cari artikel..." oninput="filterTable()">
+        </div>
+        <div class="filter-tabs" id="filterTabs">
+          <button class="filter-tab active" data-filter="all" onclick="setFilter(this)">All</button>
+          <button class="filter-tab" data-filter="positive" onclick="setFilter(this)">Positive</button>
+          <button class="filter-tab" data-filter="negative" onclick="setFilter(this)">Negative</button>
+          <button class="filter-tab" data-filter="neutral" onclick="setFilter(this)">Neutral</button>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="padding:0; overflow:hidden;">
+      <div class="table-wrap" style="max-height:600px; overflow-y:auto;">
+        <table id="articleTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Judul Artikel</th>
+              <th>Publisher</th>
+              <th>Author</th>
+              <th>Topik</th>
+              <th>Sentimen</th>
+              <th>Tokoh</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer class="footer">
+  Met Gala 2026 Media Intelligence Dashboard — Analisis NLP dari 50 artikel media
+</footer>
+
+<script>
+// ===== DATA =====
+const DATA = [
+  {judul:"Zendaya Memukau dengan Gaun Custom di Met Gala 2026",link:"https://vogue.co.id/metgala26-zendaya",author:"Sarah Jenkins",publisher:"Vogue Indonesia",sentimen:"positive",topik:"Fashion & Karpet Merah",tokoh:"Zendaya",lembaga:"-",tempat:"Met Gala 2026"},
+  {judul:"Daftar Selebriti dengan Busana Terbaik di Karpet Merah",link:"https://harpersbazaar.co.id/best-dressed-2026",author:"Budi Santoso",publisher:"Harper's Bazaar Indonesia",sentimen:"positive",topik:"Fashion & Karpet Merah",tokoh:"-",lembaga:"-",tempat:"-"},
+  {judul:"Evolusi Gaya Pakaian Pria di Met Gala 2026",link:"https://gq.id/mens-fashion-met26",author:"David Clark",publisher:"GQ Indonesia",sentimen:"positive",topik:"Fashion & Karpet Merah",tokoh:"-",lembaga:"-",tempat:"Met Gala 2026"},
+  {judul:"Blake Lively Kembali dengan Gaun Transformasi Ikonik",link:"https://elle.co.id/blake-lively-met",author:"Rina Melati",publisher:"Elle Indonesia",sentimen:"positive",topik:"Fashion & Karpet Merah",tokoh:"Blake Lively",lembaga:"-",tempat:"-"},
+  {judul:"Detail Gaun Mewah Kim Kardashian Rancangan Desainer Eropa",link:"https://popbela.com/kim-k-met",author:"Anita Sari",publisher:"Popbela",sentimen:"positive",topik:"Fashion & Karpet Merah",tokoh:"Kim Kardashian",lembaga:"-",tempat:"Eropa"},
+  {judul:"Tren Fashion Unik yang Mendominasi Karpet Merah Tahun Ini",link:"https://fimela.com/tren-fashion-met26",author:"Dina Fitri",publisher:"Fimela",sentimen:"positive",topik:"Fashion & Karpet Merah",tokoh:"-",lembaga:"-",tempat:"-"},
+  {judul:"Rihanna Datang Terlambat Namun Tampil dengan Busana Terbaik",link:"https://detik.com/hot/rihanna-met",author:"Reza Aditya",publisher:"Detikhot",sentimen:"positive",topik:"Fashion & Karpet Merah",tokoh:"Rihanna",lembaga:"-",tempat:"-"},
+  {judul:"Aksesoris Termahal yang Melengkapi Gaun Selebriti",link:"https://kompas.com/lifestyle/aksesoris-met",author:"Maya Wijaya",publisher:"Kompas Lifestyle",sentimen:"positive",topik:"Fashion & Karpet Merah",tokoh:"-",lembaga:"-",tempat:"-"},
+  {judul:"Kolaborasi Desainer dan Artis Ciptakan Gaya Spektakuler",link:"https://cnnindonesia.com/gaya/kolaborasi-desainer",author:"Surya Pratama",publisher:"CNN Indonesia",sentimen:"positive",topik:"Fashion & Karpet Merah",tokoh:"-",lembaga:"-",tempat:"-"},
+  {judul:"Mengapa Gaun Vintage Kembali Menjadi Tren Fashion?",link:"https://idntimes.com/hype/gaun-vintage",author:"Clara Devi",publisher:"IDN Times",sentimen:"positive",topik:"Fashion & Karpet Merah",tokoh:"-",lembaga:"-",tempat:"-"},
+  {judul:"Detail Tuksedo Timothee Chalamet yang Curi Perhatian",link:"https://insertlive.com/timothee-met",author:"Ayu Lestari",publisher:"InsertLive",sentimen:"positive",topik:"Fashion & Karpet Merah",tokoh:"Timothee Chalamet",lembaga:"-",tempat:"-"},
+  {judul:"Kritik Fashion: Selebriti yang Gagal Tampil Memukau",link:"https://kapanlagi.com/fashion-fail",author:"Hendra Gunawan",publisher:"KapanLagi",sentimen:"negative",topik:"Fashion & Karpet Merah",tokoh:"-",lembaga:"-",tempat:"-"},
+  {judul:"Gaun Berkilau Mendominasi Penampilan Selebriti",link:"https://vogue.co.id/gaun-berkilau",author:"Sarah Jenkins",publisher:"Vogue Indonesia",sentimen:"positive",topik:"Fashion & Karpet Merah",tokoh:"-",lembaga:"-",tempat:"-"},
+  {judul:"Menilik Proses Kreatif Desainer Membuat Gaun Met Gala",link:"https://harpersbazaar.co.id/proses-kreatif",author:"Budi Santoso",publisher:"Harper's Bazaar Indonesia",sentimen:"positive",topik:"Behind the Scenes",tokoh:"-",lembaga:"-",tempat:"Met Gala"},
+  {judul:"Gaya Klasik Hitam Putih Tetap Jadi Favorit di Met Gala",link:"https://fimela.com/hitam-putih",author:"Dina Fitri",publisher:"Fimela",sentimen:"positive",topik:"Fashion & Karpet Merah",tokoh:"-",lembaga:"-",tempat:"Met Gala"},
+  {judul:"Protes Aktivis Sempat Hentikan Acara Met Gala 2026",link:"https://cnnindonesia.com/hiburan/protes-aktivis",author:"Dimas Anggara",publisher:"CNN Indonesia",sentimen:"negative",topik:"Drama & Kontroversi",tokoh:"-",lembaga:"-",tempat:"Met Gala 2026"},
+  {judul:"Selebriti Ini Diduga Melanggar Aturan Dilarang Selfie",link:"https://detik.com/hot/aturan-selfie",author:"Reza Aditya",publisher:"Detikhot",sentimen:"negative",topik:"Drama & Kontroversi",tokoh:"-",lembaga:"-",tempat:"-"},
+  {judul:"Malfungsi Busana Dialami Aktris Papan Atas di Tangga Met Gala",link:"https://insertlive.com/malfungsi-busana",author:"Ayu Lestari",publisher:"InsertLive",sentimen:"negative",topik:"Drama & Kontroversi",tokoh:"-",lembaga:"-",tempat:"Met Gala"},
+  {judul:"Alasan Mengapa Rapper Ini Dilarang Hadir di Met Gala",link:"https://kompas.com/hype/rapper-dilarang",author:"Rio Dewanto",publisher:"Kompas Hype",sentimen:"negative",topik:"Drama & Kontroversi",tokoh:"-",lembaga:"-",tempat:"Met Gala"},
+  {judul:"Drama Teguran Keamanan Terhadap Tamu Undangan",link:"https://kapanlagi.com/teguran-keamanan",author:"Hendra Gunawan",publisher:"KapanLagi",sentimen:"negative",topik:"Drama & Kontroversi",tokoh:"-",lembaga:"-",tempat:"-"},
+  {judul:"Kemarahan Publik Akibat Gaun yang Dianggap Kontroversial",link:"https://popbela.com/gaun-kontroversi",author:"Anita Sari",publisher:"Popbela",sentimen:"negative",topik:"Drama & Kontroversi",tokoh:"-",lembaga:"-",tempat:"-"},
+  {judul:"Insiden Penerobosan Karpet Merah oleh Orang Tak Dikenal",link:"https://idntimes.com/hype/insiden-penerobosan",author:"Clara Devi",publisher:"IDN Times",sentimen:"negative",topik:"Drama & Kontroversi",tokoh:"-",lembaga:"-",tempat:"-"},
+  {judul:"Skandal Penipuan Tiket Met Gala Terbongkar",link:"https://detik.com/hot/penipuan-tiket",author:"Reza Aditya",publisher:"Detikhot",sentimen:"negative",topik:"Drama & Kontroversi",tokoh:"-",lembaga:"-",tempat:"Met Gala"},
+  {judul:"Perseteruan Dua Selebriti Terekam Kamera",link:"https://insertlive.com/perseteruan-artis",author:"Ayu Lestari",publisher:"InsertLive",sentimen:"negative",topik:"Drama & Kontroversi",tokoh:"-",lembaga:"-",tempat:"-"},
+  {judul:"Aktivis Lingkungan Lemparkan Cat di Jalanan Met Gala",link:"https://cnnindonesia.com/hiburan/aktivis-lingkungan",author:"Dimas Anggara",publisher:"CNN Indonesia",sentimen:"negative",topik:"Drama & Kontroversi",tokoh:"-",lembaga:"-",tempat:"Met Gala"},
+  {judul:"Taylor Swift dan Kekasihnya Tampil Romantis di Met Gala",link:"https://kompas.com/hype/taylor-romantis",author:"Maya Wijaya",publisher:"Kompas Hype",sentimen:"positive",topik:"Romansa & Hubungan",tokoh:"Taylor Swift",lembaga:"-",tempat:"Met Gala"},
+  {judul:"Momen Canggung Saat Mantan Bertemu di Acara yang Sama",link:"https://detik.com/hot/momen-canggung-mantan",author:"Budi Santoso",publisher:"Detikhot",sentimen:"negative",topik:"Romansa & Hubungan",tokoh:"-",lembaga:"-",tempat:"-"},
+  {judul:"Zendaya dan Tom Holland Bergandengan Tangan Penuh Cinta",link:"https://popbela.com/zendaya-tom-cinta",author:"Anita Sari",publisher:"Popbela",sentimen:"positive",topik:"Romansa & Hubungan",tokoh:"Zendaya, Tom Holland",lembaga:"-",tempat:"-"},
+  {judul:"Rumor Kencan Bintang Pop Terbukti di Tangga Met Gala",link:"https://kapanlagi.com/rumor-kencan",author:"Hendra Gunawan",publisher:"KapanLagi",sentimen:"positive",topik:"Romansa & Hubungan",tokoh:"-",lembaga:"-",tempat:"Met Gala"},
+  {judul:"Deretan Pasangan Paling Mesra di Met Gala 2026",link:"https://idntimes.com/hype/pasangan-mesra",author:"Clara Devi",publisher:"IDN Times",sentimen:"positive",topik:"Romansa & Hubungan",tokoh:"-",lembaga:"-",tempat:"Met Gala 2026"},
+  {judul:"Mengapa Aktor Ini Memilih Hadir Sendiri Tanpa Pacar?",link:"https://insertlive.com/aktor-sendiri",author:"Ayu Lestari",publisher:"InsertLive",sentimen:"negative",topik:"Romansa & Hubungan",tokoh:"-",lembaga:"-",tempat:"-"},
+  {judul:"Debut Karpet Merah Romantis Pasangan Baru Hollywood",link:"https://elle.co.id/debut-pasangan",author:"Rina Melati",publisher:"Elle Indonesia",sentimen:"positive",topik:"Romansa & Hubungan",tokoh:"-",lembaga:"-",tempat:"Hollywood"},
+  {judul:"CLBK! Selebriti Ini Balikan dengan Mantan Pacar",link:"https://fimela.com/balikan-mantan",author:"Dina Fitri",publisher:"Fimela",sentimen:"positive",topik:"Romansa & Hubungan",tokoh:"-",lembaga:"-",tempat:"-"},
+  {judul:"Potret Manis Cinta Suami Istri di Gelaran Met Gala",link:"https://harpersbazaar.co.id/potret-cinta",author:"Budi Santoso",publisher:"Harper's Bazaar Indonesia",sentimen:"positive",topik:"Romansa & Hubungan",tokoh:"-",lembaga:"-",tempat:"Met Gala"},
+  {judul:"Menyoroti Gestur Romansa Pasangan yang Sedang Kasmaran",link:"https://vogue.co.id/gestur-romansa",author:"Sarah Jenkins",publisher:"Vogue Indonesia",sentimen:"positive",topik:"Romansa & Hubungan",tokoh:"-",lembaga:"-",tempat:"-"},
+  {judul:"Makna Mendalam di Balik Tema Pameran Met Gala 2026",link:"https://cnnindonesia.com/gaya/makna-tema",author:"Dimas Anggara",publisher:"CNN Indonesia",sentimen:"positive",topik:"Pameran & Seni",tokoh:"-",lembaga:"Institut Kostum",tempat:"Met Gala"},
+  {judul:"Menilik Eksibisi Institut Kostum di Museum Metropolitan",link:"https://kompas.com/lifestyle/eksibisi-museum",author:"Maya Wijaya",publisher:"Kompas Lifestyle",sentimen:"positive",topik:"Pameran & Seni",tokoh:"-",lembaga:"Institut Kostum",tempat:"Museum Metropolitan"},
+  {judul:"Bagaimana Kurator Menentukan Tema Besar Tahun Ini?",link:"https://harpersbazaar.co.id/kurator-tema",author:"Budi Santoso",publisher:"Harper's Bazaar Indonesia",sentimen:"positive",topik:"Pameran & Seni",tokoh:"-",lembaga:"Institut Kostum",tempat:"-"},
+  {judul:"Interpretasi Desainer Terhadap Tema Sejarah Museum",link:"https://vogue.co.id/interpretasi-tema",author:"Sarah Jenkins",publisher:"Vogue Indonesia",sentimen:"positive",topik:"Pameran & Seni",tokoh:"-",lembaga:"Institut Kostum",tempat:"-"},
+  {judul:"Tur Eksklusif ke Dalam Pameran Seni Met Gala",link:"https://detik.com/hot/tur-pameran",author:"Reza Aditya",publisher:"Detikhot",sentimen:"positive",topik:"Pameran & Seni",tokoh:"-",lembaga:"Institut Kostum",tempat:"Met Gala"},
+  {judul:"Barang Antik yang Menjadi Sorotan Utama Pameran",link:"https://idntimes.com/hype/barang-antik-museum",author:"Clara Devi",publisher:"IDN Times",sentimen:"positive",topik:"Pameran & Seni",tokoh:"-",lembaga:"Institut Kostum",tempat:"-"},
+  {judul:"Membedah Sejarah Institut Kostum dari Masa ke Masa",link:"https://elle.co.id/sejarah-institut",author:"Rina Melati",publisher:"Elle Indonesia",sentimen:"positive",topik:"Pameran & Seni",tokoh:"-",lembaga:"Institut Kostum",tempat:"-"},
+  {judul:"Apakah Selebriti Benar-Benar Memahami Tema Tahun Ini?",link:"https://popbela.com/paham-tema",author:"Anita Sari",publisher:"Popbela",sentimen:"neutral",topik:"Fashion & Karpet Merah",tokoh:"-",lembaga:"Institut Kostum",tempat:"-"},
+  {judul:"Mengintip Kemeriahan After-Party Met Gala 2026",link:"https://kapanlagi.com/after-party-meriah",author:"Hendra Gunawan",publisher:"KapanLagi",sentimen:"positive",topik:"Behind the Scenes",tokoh:"-",lembaga:"-",tempat:"Met Gala"},
+  {judul:"Persiapan Makeup dan Gaun Selebriti di Kamar Hotel",link:"https://fimela.com/persiapan-makeup",author:"Dina Fitri",publisher:"Fimela",sentimen:"neutral",topik:"Behind the Scenes",tokoh:"-",lembaga:"-",tempat:"Kamar Hotel"},
+  {judul:"Hidangan Spesial di Menu Rahasia Met Gala Tahun Ini",link:"https://insertlive.com/menu-rahasia",author:"Ayu Lestari",publisher:"InsertLive",sentimen:"positive",topik:"Behind the Scenes",tokoh:"-",lembaga:"-",tempat:"Met Gala"},
+  {judul:"Momen Ganti Kostum Paling Ekstrem Menuju After-Party",link:"https://vogue.co.id/ganti-kostum",author:"Sarah Jenkins",publisher:"Vogue Indonesia",sentimen:"positive",topik:"Behind the Scenes",tokoh:"-",lembaga:"-",tempat:"hotel"},
+  {judul:"Kekacauan Paparazi di Luar Hotel Jelang Keberangkatan",link:"https://detik.com/hot/kekacauan-paparazi",author:"Reza Aditya",publisher:"Detikhot",sentimen:"neutral",topik:"Behind the Scenes",tokoh:"-",lembaga:"-",tempat:"Hotel"},
+  {judul:"Video Eksklusif: Proses Di Balik Layar Zendaya Bersiap",link:"https://elle.co.id/bts-zendaya",author:"Rina Melati",publisher:"Elle Indonesia",sentimen:"positive",topik:"Behind the Scenes",tokoh:"Zendaya",lembaga:"-",tempat:"hotel mewah"},
+  {judul:"Rahasia Tampil Sempurna Sepanjang Malam hingga After-Party",link:"https://harpersbazaar.co.id/rahasia-sempurna",author:"Budi Santoso",publisher:"Harper's Bazaar Indonesia",sentimen:"positive",topik:"Behind the Scenes",tokoh:"-",lembaga:"-",tempat:"-"}
+];
+
+// ===== COMPUTE STATS =====
+function countBy(arr, key) {
+  const m = {};
+  arr.forEach(d => { const v = d[key]; if(v && v !== '-') { m[v] = (m[v]||0)+1; } });
+  return Object.entries(m).sort((a,b)=>b[1]-a[1]);
+}
+
+function countSentiment() {
+  const m = {positive:0, negative:0, neutral:0};
+  DATA.forEach(d => { m[d.sentimen]++; });
+  return m;
+}
+
+function countByTopikSentiment() {
+  const m = {};
+  DATA.forEach(d => {
+    if(!m[d.topik]) m[d.topik] = {positive:0, negative:0, neutral:0};
+    m[d.topik][d.sentimen]++;
+  });
+  return m;
+}
+
+const sent = countSentiment();
+const topikSent = countByTopikSentiment();
+const topikCounts = countBy(DATA, 'topik');
+const pubCounts = countBy(DATA, 'publisher');
+const authorCounts = countBy(DATA, 'author');
+
+// Tokenize tokoh
+function getAllEntities(key) {
+  const m = {};
+  DATA.forEach(d => {
+    const v = d[key];
+    if(v && v !== '-') {
+      v.split(',').forEach(t => {
+        t = t.trim();
+        if(t) m[t] = (m[t]||0)+1;
+      });
+    }
+  });
+  return Object.entries(m).sort((a,b)=>b[1]-a[1]);
+}
+
+const tokohList = getAllEntities('tokoh');
+const lembagaList = getAllEntities('lembaga');
+const tempatList = getAllEntities('tempat');
+
+const allEntities = new Set([
+  ...tokohList.map(x=>x[0]),
+  ...lembagaList.map(x=>x[0]),
+  ...tempatList.map(x=>x[0])
+]);
+
+// ===== RENDER KPI =====
+document.getElementById('kpi-positive').textContent = sent.positive;
+document.getElementById('kpi-positive-pct').textContent = Math.round(sent.positive/DATA.length*100) + '% dari total';
+document.getElementById('kpi-negative').textContent = sent.negative;
+document.getElementById('kpi-negative-pct').textContent = Math.round(sent.negative/DATA.length*100) + '% dari total';
+document.getElementById('kpi-neutral').textContent = sent.neutral;
+document.getElementById('kpi-neutral-pct').textContent = Math.round(sent.neutral/DATA.length*100) + '% dari total';
+document.getElementById('kpi-authors').textContent = authorCounts.length;
+document.getElementById('kpi-entities').textContent = allEntities.size;
+
+// ===== SENTIMENT PILLS =====
+const pills = document.getElementById('sentiment-pills');
+[
+  {cls:'positive', icon:'↑', count:sent.positive, label:'Positive'},
+  {cls:'negative', icon:'↓', count:sent.negative, label:'Negative'},
+  {cls:'neutral', icon:'→', count:sent.neutral, label:'Neutral'}
+].forEach(s => {
+  const pct = Math.round(s.count/DATA.length*100);
+  pills.innerHTML += `<div class="sentiment-pill ${s.cls}">
+    <div class="sentiment-icon">${s.icon}</div>
+    <div class="sentiment-info">
+      <div class="sentiment-count">${s.count}</div>
+      <div class="sentiment-label">${s.label} — ${pct}%</div>
+      <div class="sentiment-bar-wrap"><div class="sentiment-bar" style="width:${pct}%"></div></div>
+    </div>
+  </div>`;
+});
+
+// ===== DONUT CHART =====
+new Chart(document.getElementById('donutChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Positive', 'Negative', 'Neutral'],
+    datasets: [{
+      data: [sent.positive, sent.negative, sent.neutral],
+      backgroundColor: ['#22c55e','#ef4444','#f59e0b'],
+      borderWidth: 0,
+      hoverOffset: 8
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    cutout: '72%',
+    plugins: {
+      legend: { position: 'bottom', labels: { padding: 16, usePointStyle: true, pointStyleWidth: 10, font: { size: 12, family: 'Inter', weight: '600' } } },
+      tooltip: { backgroundColor: '#1c1917', titleFont: { family: 'Inter' }, bodyFont: { family: 'Inter' }, cornerRadius: 8, padding: 12 }
+    }
+  },
+  plugins: [{
+    id: 'centerText',
+    beforeDraw(chart) {
+      const {ctx, width, height} = chart;
+      const total = chart.data.datasets[0].data.reduce((a,b)=>a+b,0);
+      const pct = Math.round(chart.data.datasets[0].data[0]/total*100);
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const cx = width/2, cy = height/2 - 8;
+      ctx.font = '800 32px Inter';
+      ctx.fillStyle = '#1c1917';
+      ctx.fillText(pct+'%', cx, cy);
+      ctx.font = '600 10px Inter';
+      ctx.fillStyle = '#a8a29e';
+      ctx.fillText('POSITIVE', cx, cy + 22);
+      ctx.restore();
+    }
+  }]
+});
+
+// ===== SENTIMENT BY TOPIC (stacked bar) =====
+const topics = Object.keys(topikSent);
+const sColors = {positive:'#22c55e',negative:'#ef4444',neutral:'#f59e0b'};
+new Chart(document.getElementById('sentByTopic'), {
+  type: 'bar',
+  data: {
+    labels: topics.map(t => t.length > 18 ? t.substring(0,18)+'…' : t),
+    datasets: ['positive','negative','neutral'].map(s => ({
+      label: s.charAt(0).toUpperCase()+s.slice(1),
+      data: topics.map(t => topikSent[t][s]),
+      backgroundColor: sColors[s],
+      borderRadius: 4,
+      borderSkipped: false
+    }))
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    scales: {
+      x: { stacked: true, grid: { display: false }, ticks: { font: { size: 10, family: 'Inter', weight: '600' }, maxRotation: 30 } },
+      y: { stacked: true, grid: { color: '#f5f5f4' }, ticks: { font: { size: 10, family: 'Inter' }, stepSize: 5 } }
+    },
+    plugins: {
+      legend: { position: 'bottom', labels: { padding: 12, usePointStyle: true, pointStyleWidth: 8, font: { size: 11, family: 'Inter', weight: '600' } } },
+      tooltip: { backgroundColor: '#1c1917', cornerRadius: 8, padding: 12, titleFont: { family: 'Inter' }, bodyFont: { family: 'Inter' } }
+    }
+  }
+});
+
+// ===== TOPIC BAR CHART =====
+new Chart(document.getElementById('topicBar'), {
+  type: 'bar',
+  data: {
+    labels: topikCounts.map(t => t[0]),
+    datasets: [{
+      data: topikCounts.map(t => t[1]),
+      backgroundColor: topikCounts.map((_, i) => {
+        const colors = ['#1a1a2e','#d4a853','#78716c','#a8a29e','#e7e5e4'];
+        return colors[i % colors.length];
+      }),
+      borderRadius: 6,
+      borderSkipped: false,
+      barThickness: 36
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    maintainAspectRatio: false,
+    scales: {
+      x: { grid: { color: '#f5f5f4' }, ticks: { font: { size: 11, family: 'Inter' }, stepSize: 3 } },
+      y: { grid: { display: false }, ticks: { font: { size: 11, family: 'Inter', weight: '600' } } }
+    },
+    plugins: {
+      legend: { display: false },
+      tooltip: { backgroundColor: '#1c1917', cornerRadius: 8, padding: 12, titleFont: { family: 'Inter' }, bodyFont: { family: 'Inter' } }
+    }
+  }
+});
+
+// ===== TOPIC LIST =====
+const topicListEl = document.getElementById('topic-list');
+const maxTopic = topikCounts[0][1];
+topikCounts.forEach((t, i) => {
+  const pct = Math.round(t[1]/maxTopic*100);
+  topicListEl.innerHTML += `<li class="topic-item">
+    <div class="topic-rank ${i===0?'first':''}">${i+1}</div>
+    <div class="topic-name">${t[0]}</div>
+    <div class="topic-bar-bg"><div class="topic-bar-fill" style="width:${pct}%"></div></div>
+    <div class="topic-count">${t[1]}</div>
+  </li>`;
+});
+
+// ===== PUBLISHER LIST =====
+const pubColors = ['#1a1a2e','#d4a853','#78716c','#a8a29e','#6366f1','#ec4899','#14b8a6','#f97316','#8b5cf6','#06b6d4','#84cc16','#f43f5e','#3b82f6','#a3e635','#e11d48'];
+const pubListEl = document.getElementById('pub-list');
+pubCounts.slice(0,8).forEach((p, i) => {
+  const initials = p[0].split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+  pubListEl.innerHTML += `<div class="pub-item">
+    <div class="pub-avatar" style="background:${pubColors[i%pubColors.length]}">${initials}</div>
+    <div class="pub-name">${p[0]}</div>
+    <div class="pub-count">${p[1]} artikel</div>
+  </div>`;
+});
+
+// ===== AUTHOR LIST =====
+const authorListEl = document.getElementById('author-list');
+authorCounts.slice(0,8).forEach((a, i) => {
+  const initials = a[0].split(' ').map(w=>w[0]).join('').toUpperCase();
+  authorListEl.innerHTML += `<div class="pub-item">
+    <div class="pub-avatar" style="background:${pubColors[(i+4)%pubColors.length]}">${initials}</div>
+    <div class="pub-name">${a[0]}</div>
+    <div class="pub-count">${a[1]} artikel</div>
+  </div>`;
+});
+
+// ===== NER TAGS =====
+function renderTags(containerId, list) {
+  const el = document.getElementById(containerId);
+  if(list.length === 0) { el.innerHTML = '<div style="font-size:13px;color:var(--text-tertiary);padding:8px 0;">Tidak ada data</div>'; return; }
+  list.forEach(item => {
+    el.innerHTML += `<span class="tag">${item[0]} <span class="tag-count">${item[1]}</span></span>`;
+  });
+}
+renderTags('tokoh-tags', tokohList);
+renderTags('lembaga-tags', lembagaList);
+renderTags('tempat-tags', tempatList);
+
+// ===== TABLE =====
+let currentFilter = 'all';
+function renderTable(data) {
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+  data.forEach((d, i) => {
+    tbody.innerHTML += `<tr>
+      <td style="font-weight:600;color:var(--text-tertiary);font-size:12px;">${i+1}</td>
+      <td class="td-title">${d.judul}</td>
+      <td style="font-size:12px;font-weight:500;">${d.publisher}</td>
+      <td style="font-size:12px;">${d.author}</td>
+      <td style="font-size:12px;">${d.topik}</td>
+      <td><span class="badge ${d.sentimen}">${d.sentimen}</span></td>
+      <td style="font-size:12px;">${d.tokoh}</td>
+    </tr>`;
+  });
+}
+renderTable(DATA);
+
+function setFilter(btn) {
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  currentFilter = btn.dataset.filter;
+  filterTable();
+}
+
+function filterTable() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  let filtered = DATA;
+  if(currentFilter !== 'all') filtered = filtered.filter(d => d.sentimen === currentFilter);
+  if(q) filtered = filtered.filter(d =>
+    d.judul.toLowerCase().includes(q) ||
+    d.publisher.toLowerCase().includes(q) ||
+    d.author.toLowerCase().includes(q) ||
+    d.topik.toLowerCase().includes(q) ||
+    d.tokoh.toLowerCase().includes(q)
+  );
+  renderTable(filtered);
+}
+</script>
+</body>
+</html>
